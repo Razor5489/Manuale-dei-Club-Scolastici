@@ -16,7 +16,6 @@ const last=()=>single?count-1:Math.floor(count/2);
 const currentPage=()=>single?current:current===0?0:current*2-1;
 const preload=new Map();
 
-function pageText(i){return i>=0&&i<count?(data.pages[i].text||''):''}
 function pageKind(i){return data.pages[i]?.kind ?? 'blank'}
 function pageTitle(i){return data.pages[i]?.title ?? ''}
 function loadImage(i){

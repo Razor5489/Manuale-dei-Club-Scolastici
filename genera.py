@@ -191,14 +191,10 @@ for club in clubs:
             (theory if tag in {"E", "T"} else practice).section(title, body)
         pages.extend([theory, practice])
 
-closing = Folio("Fine del manuale", "endpaper")
-closing.text(297.5, 395, "FINE DEL MANUALE", 27, anchor="middle")
-closing.line(235, 360, 419)
-closing.text(297.5, 453, "Biblioteca di Hogwarts", 18, anchor="middle")
 back = Folio("Quarta di copertina", "cover")
 back.text(297.5, 415, "HOGWARTS", 42, color=GOLD, anchor="middle")
 back.line(215, 380, 445, GOLD)
-pages.extend([closing, back])
+pages.append(back)
 
 templates = "\n".join(page.render(i) for i, page in enumerate(pages))
 data = json.dumps({
@@ -219,8 +215,8 @@ html = f"""<!doctype html>
 <meta name="theme-color" content="#251815">
 <meta name="description" content="Libro sfogliabile dei Club di Duelli, Erbologia, Pozioni e Trasfigurazione per Nightfall.">
 <title>Manuale dei Club Scolastici · Nightfall</title>
-<link rel="stylesheet" href="stile.css?v=codex-1">
-<script src="lettura.js?v=codex-1" defer></script>
+<link rel="stylesheet" href="stile.css?v=codex-2">
+<script src="lettura.js?v=codex-2" defer></script>
 </head>
 <body>
 {(ROOT / "cornice.html").read_text(encoding="utf-8")}
