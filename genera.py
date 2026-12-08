@@ -216,7 +216,7 @@ html = f"""<!doctype html>
 <meta name="description" content="Libro sfogliabile dei Club di Duelli, Erbologia, Pozioni e Trasfigurazione per Nightfall.">
 <title>Manuale dei Club Scolastici · Nightfall</title>
 <link rel="stylesheet" href="stile.css?v=codex-2">
-<script src="lettura.js?v=codex-2" defer></script>
+<script src="lettura.js?v=codex-3" defer></script>
 </head>
 <body>
 {(ROOT / "cornice.html").read_text(encoding="utf-8")}

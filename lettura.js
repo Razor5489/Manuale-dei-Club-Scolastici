@@ -235,7 +235,13 @@ render();resize();wake();
   const title = i => data.pages[i]?.title || pageTitle(i);
   let selectedPage = null;
   const activePage = () => indexPair(current).includes(selectedPage) ? selectedPage : currentPage();
-  let bookmarks = read('manuale-club-bookmarks', []);
+  const bookmarkKey = 'manuale-club-bookmarks-v2';
+  const positionKey = 'manuale-club-last-page-v2';
+  const oldBookmarks = read('manuale-club-bookmarks', []);
+  // The two Blink folios were inserted immediately before the Herbology chapter.
+  const migratePage = i => Number.isInteger(i) && i >= 9 ? i + 2 : i;
+  const migrated = Array.isArray(oldBookmarks) ? oldBookmarks.map(migratePage) : [];
+  let bookmarks = read(bookmarkKey, migrated);
   if (!Array.isArray(bookmarks)) bookmarks = [];
   bookmarks = bookmarks.filter(i => Number.isInteger(i) && i >= 0 && i < count);
   const tools = document.querySelector('.tools');
@@ -297,13 +303,13 @@ render();resize();wake();
     const marked=bookmarks.includes(activePage());bookmark.textContent=marked?'Pagina segnata':'Segna pagina';bookmark.setAttribute('aria-pressed',String(marked));bookmark.title='Segnalibro: pagina '+folio(activePage());bookmark.disabled=busy;
     const p=activePage(); let active=0;sections.forEach((s,i)=>{if(p>=s[1])active=i;});
     [...tabs.children].forEach((b,i)=>{b.disabled=busy;b.setAttribute('aria-current',i===active&&p>=1?'page':'false');});
-    if(!busy)save('manuale-club-last-page',activePage());
+    if(!busy)save(positionKey,activePage());
   };
   const input=$('pageInput');input.type='text';input.removeAttribute('min');input.removeAttribute('max');input.setAttribute('aria-label','Numero stampato sulla pagina');input.title='Numero stampato nel libro';
   const canonical=s=>String(s).trim().toUpperCase().replace(/^0+(?=\d)/,'');
   $('jump').onsubmit=e=>{e.preventDefault();const n=data.pages.findIndex((_,i)=>canonical(folio(i))===canonical(input.value));if(n<0){input.setCustomValidity('Inserisci un numero stampato nel libro.');input.reportValidity();}else{input.setCustomValidity('');goPage(n);}};
   input.oninput=()=>input.setCustomValidity('');
-  bookmark.onclick=()=>{const p=activePage();bookmarks=bookmarks.includes(p)?bookmarks.filter(i=>i!==p):[...bookmarks,p];save('manuale-club-bookmarks',bookmarks);controls();};
+  bookmark.onclick=()=>{const p=activePage();bookmarks=bookmarks.includes(p)?bookmarks.filter(i=>i!==p):[...bookmarks,p];save(bookmarkKey,bookmarks);controls();};
   // Long jumps crossfade once; adjacent pages retain their paper turn.
   window.goPage = async function(n) {
     n=Math.max(0,Math.min(count-1,n));const target=single?n:n===0?0:Math.floor((n+1)/2);
@@ -325,7 +331,7 @@ render();resize();wake();
     if(isCompact()&&!zoomed){const w=Math.max(180,viewport.clientWidth-36);stage.style.setProperty('--width',w+'px');stage.style.setProperty('--height',(w*841.89/595.276)+'px');canvas.style.minHeight=(w*841.89/595.276+52)+'px';viewport.style.overflow='auto';}
   };
   $('mode').onclick=()=>{if(busy||isCompact())return;const p=activePage();manualMode=true;single=!single;current=single?p:p===0?0:Math.floor((p+1)/2);render();resize();};
-  const saved=read('manuale-club-last-page',0);
+  const saved=read(positionKey,migratePage(read('manuale-club-last-page',0)));
   if(Number.isInteger(saved)&&saved>0&&saved<count){selectedPage=saved;current=single?saved:Math.floor((saved+1)/2);}
   function linkedPage(){
     const hash=location.hash.slice(1);
